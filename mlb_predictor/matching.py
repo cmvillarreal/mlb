@@ -1,5 +1,7 @@
 """Reconciles MLB Stats API games with Polymarket markets."""
 
+from __future__ import annotations
+
 from mlb_predictor.data.mlb_stats import ScheduledGame
 from mlb_predictor.data.polymarket import PolymarketMarket
 from mlb_predictor.teams import Team, find_team_in_text, team_mentioned_in_text

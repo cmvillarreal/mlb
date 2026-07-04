@@ -1,6 +1,8 @@
 """Compares model win probabilities against Polymarket-implied probabilities
 to surface value bets, with Kelly-criterion stake sizing."""
 
+from __future__ import annotations
+
 from dataclasses import dataclass
 
 from mlb_predictor import config

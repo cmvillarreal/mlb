@@ -12,6 +12,8 @@ than native arrays (an API quirk, not a bug in this client) — `_maybe_json`
 below normalizes both shapes.
 """
 
+from __future__ import annotations
+
 import json
 from dataclasses import dataclass
 

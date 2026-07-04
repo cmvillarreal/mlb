@@ -8,6 +8,8 @@ pitchers with a small innings-pitched sample (early season, recent call-up)
 so a couple of unlucky/lucky starts can't swing the model.
 """
 
+from __future__ import annotations
+
 from mlb_predictor import config
 
 

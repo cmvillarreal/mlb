@@ -5,6 +5,8 @@ no caching of its own — callers (e.g. the CLI) decide how often to hit
 the network.
 """
 
+from __future__ import annotations
+
 from dataclasses import dataclass, field
 
 import requests

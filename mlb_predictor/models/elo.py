@@ -6,6 +6,8 @@ a fixed home-field bump, and between-season regression to the mean) —
 adapted here specifically for baseball's long, low-scoring season.
 """
 
+from __future__ import annotations
+
 import math
 
 from mlb_predictor import config

@@ -1,6 +1,8 @@
 """Combines team Elo ratings with starting-pitcher adjustments into a
 single pre-game win probability for both teams."""
 
+from __future__ import annotations
+
 from dataclasses import dataclass
 
 from mlb_predictor import config

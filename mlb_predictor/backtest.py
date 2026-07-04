@@ -2,6 +2,8 @@
 ratings and/or validate calibration (Brier score, log loss, bucketed
 calibration table)."""
 
+from __future__ import annotations
+
 import math
 from dataclasses import dataclass, field
 

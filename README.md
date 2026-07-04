@@ -9,7 +9,11 @@ pricing in.
 Data sources are both free and require no API key:
 
 - **[MLB Stats API](https://statsapi.mlb.com)** — schedule, results, probable pitchers, pitcher stats.
-- **[Polymarket Gamma API](https://gamma-api.polymarket.com)** — MLB market questions and outcome prices.
+- **Polymarket's sports data API** (`polymarket.com/api/sports/league-events`,
+  the same endpoint that powers polymarket.com/sports/mlb/games) — individual
+  MLB moneyline markets. Note: Polymarket's Gamma API (`gamma-api.polymarket.com`)
+  "mlb" tag covers season-long futures only (World Series champion, MVP, ...),
+  not day-to-day games, so that tag search is deliberately *not* used here.
 
 ## How it works
 
@@ -28,9 +32,11 @@ Data sources are both free and require no API key:
    into a single home-team win probability via the standard Elo logistic
    formula.
 4. **Market matching** (`mlb_predictor/matching.py`) — matches each
-   scheduled game to its Polymarket market by team name, handling both
-   market shapes seen for MLB (categorical "Team A vs. Team B" and binary
-   "Will Team A beat Team B?").
+   scheduled game to its Polymarket moneyline market by team name (regex
+   word-boundary matching, so short abbreviations like "MIN" don't fire on
+   unrelated text such as "nomination"). Games already live or finished are
+   excluded before this step, since a live in-play price isn't comparable to
+   this model's pre-game-only prediction.
 5. **Edge detection** (`mlb_predictor/analysis.py`) — computes
    `model_probability - market_probability` for each side, and sizes a
    suggested stake with a half-Kelly criterion (capped) to keep variance in
@@ -77,15 +83,6 @@ does not hit either live API, so it runs offline.
 
 ## Limitations / notes
 
-- **This was built in a sandboxed environment with no outbound network
-  access to `statsapi.mlb.com` or `polymarket.com`**, so the live data
-  clients (`mlb_predictor/data/mlb_stats.py`,
-  `mlb_predictor/data/polymarket.py`) could not be exercised end-to-end
-  against the real APIs here. Their request/response handling is written
-  against each API's documented/observed schema and is covered by unit
-  tests using representative fixture payloads, but you should do a live
-  smoke test (`predict`/`market-edges` for today's slate) before trusting
-  it for real decisions.
 - The Elo model is a reasonable baseline, not a finished quant model — it
   doesn't yet account for bullpen quality, park factors, weather, travel/
   rest days, or lineup-level batter matchups. Treat `market-edges` output

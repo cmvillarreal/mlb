@@ -70,3 +70,80 @@ def test_team_probabilities_yes_no_market():
     probs = market.team_probabilities()
     assert probs[BY_ABBR["ATL"]] == 0.44
     assert BY_ABBR["NYM"] not in probs
+
+
+def _moneyline_market(slug, home, away, home_price, away_price):
+    return {
+        "id": slug,
+        "question": f"{away} vs. {home}",
+        "slug": slug,
+        "endDate": None,
+        "closed": False,
+        "outcomes": [home, away],
+        "outcomePrices": [str(home_price), str(away_price)],
+        "clobTokenIds": ["tok-home", "tok-away"],
+        "sportsMarketType": "moneyline",
+    }
+
+
+def _spread_market(slug):
+    return {
+        "id": slug + "-spread",
+        "question": "Spread market",
+        "slug": slug + "-spread",
+        "outcomes": ["A", "B"],
+        "outcomePrices": ["0.5", "0.5"],
+        "sportsMarketType": "spreads",
+    }
+
+
+def test_get_mlb_markets_uses_league_events_endpoint(monkeypatch):
+    # Mirrors the real polymarket.com/api/sports/league-events response shape:
+    # pregame game -> included; live/ended game -> excluded; a game with no
+    # moneyline market (only spreads/totals) -> skipped.
+    raw_response = {
+        "sections": {
+            "expanded": {
+                "2026-07-04": {
+                    "events": ["mlb-det-tex-2026-07-04", "mlb-nyy-bos-2026-07-04", "mlb-lad-sf-2026-07-04"]
+                }
+            }
+        },
+        "events": {
+            "mlb-det-tex-2026-07-04": {
+                "live": False,
+                "ended": False,
+                "markets": [
+                    _moneyline_market("mlb-det-tex-2026-07-04", "Texas Rangers", "Detroit Tigers", 0.6, 0.4),
+                    _spread_market("mlb-det-tex-2026-07-04"),
+                ],
+            },
+            "mlb-nyy-bos-2026-07-04": {
+                "live": True,
+                "ended": False,
+                "markets": [
+                    _moneyline_market("mlb-nyy-bos-2026-07-04", "New York Yankees", "Boston Red Sox", 0.91, 0.09),
+                ],
+            },
+            "mlb-lad-sf-2026-07-04": {
+                "live": False,
+                "ended": False,
+                "markets": [_spread_market("mlb-lad-sf-2026-07-04")],
+            },
+        },
+    }
+
+    def fake_get(self, path, params=None):
+        assert path == "/league-events"
+        return raw_response
+
+    monkeypatch.setattr(PolymarketClient, "_get", fake_get)
+
+    client = PolymarketClient()
+    markets = client.get_mlb_markets("2026-07-04")
+
+    assert len(markets) == 1
+    assert markets[0].question == "Detroit Tigers vs. Texas Rangers"
+    probs = markets[0].team_probabilities()
+    assert probs[BY_ABBR["TEX"]] == 0.6
+    assert probs[BY_ABBR["DET"]] == 0.4

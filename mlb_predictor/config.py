@@ -22,5 +22,9 @@ KELLY_MULTIPLIER = 0.5     # apply half-Kelly by default to reduce variance
 DEFAULT_RATINGS_PATH = "data/elo_ratings.json"
 
 MLB_STATS_BASE_URL = "https://statsapi.mlb.com/api/v1"
-POLYMARKET_GAMMA_BASE_URL = "https://gamma-api.polymarket.com"
-POLYMARKET_CLOB_BASE_URL = "https://clob.polymarket.com"
+
+# Powers polymarket.com/sports/mlb/games; the Gamma API's "mlb" tag only
+# covers season-long futures, not individual games (see data/polymarket.py).
+POLYMARKET_SPORTS_BASE_URL = "https://polymarket.com/api/sports"
+POLYMARKET_MLB_SERIES_ID = 3
+POLYMARKET_MLB_SPORT_SLUG = "mlb"

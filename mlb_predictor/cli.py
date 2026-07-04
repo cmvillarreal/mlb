@@ -100,7 +100,7 @@ def cmd_market_edges(args):
     predictor = GamePredictor(elo)
 
     games = mlb.get_schedule(args.date)
-    markets = poly.get_mlb_markets()
+    markets = poly.get_mlb_markets(args.date)
     matched = match_games_to_markets(games, markets)
 
     all_edges = []
